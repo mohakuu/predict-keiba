@@ -1,0 +1,19 @@
+# Python 3.10 〜 3.13 で動作確認 (3.13 + 下記の最新版で確認済み)
+
+# データ取得 (Webスクレイピング)
+requests>=2.32
+beautifulsoup4>=4.12
+selenium>=4.20          # 4.6 以降は Selenium Manager が ChromeDriver を自動取得
+
+# データ処理
+numpy>=2.0
+pandas>=2.2
+
+# 学習・評価
+scikit-learn>=1.5
+tensorflow>=2.18        # Keras 3 が同梱される
+matplotlib>=3.9
+
+# ノートブック実行環境
+jupyterlab>=4.2
+ipykernel>=6.29

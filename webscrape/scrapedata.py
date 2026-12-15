@@ -1,5 +1,4 @@
 #coding:utf-8
-import numpy as np
 import pandas as pd
 from bs4 import BeautifulSoup
 import os
@@ -193,7 +192,8 @@ def scrape_race_and_horse_data_by_html(race_id, html):
     return race_list, horse_list_list
 
 def request_html(url):
-    response = requests.get(url)
+    response = requests.get(url, timeout=30)
+    response.raise_for_status()
     response.encoding = response.apparent_encoding
     html = response.text
     time.sleep(1)
@@ -213,20 +213,18 @@ def create_csv(year, mon, urls):
 
     for url in urls:
         print(url)
-        list = url.split("/")
-        race_id = list[-2]
+        race_id = url.split("/")[-2]
         
         html = request_html(url)
         race_list, horse_list_list = scrape_race_and_horse_data_by_html(race_id, html)
         #horse_data
         for horse_list in horse_list_list:
-            horse_se = pd.Series(horse_list, index=horse_df.columns)
-            horse_df = horse_df.append(horse_se, ignore_index=True)
+            horse_df.loc[len(horse_df)] = horse_list
         #race_data
-        race_se = pd.Series(race_list, index=race_df.columns )
-        race_df = race_df.append(race_se, ignore_index=True )
+        race_df.loc[len(race_df)] = race_list
 
-        #250���ƂɃf�[�^��CSV�ɕϊ����Ă���
+        # 250件ごとに途中経過をCSVへ保存する
+        count += 1
         if count == 250:
             count = 0
             race_df.to_csv(save_race_csv, header=True, index=False)
